@@ -1,0 +1,7 @@
+import { useContext, useState } from 'react';
+import { AuthContext } from '../App';
+import api from '../api';
+export default function Profile(){const {user,setUser}=useContext(AuthContext);const [form,setForm]=useState({name:user?.name||'',phone:user?.phone||'',department:user?.department||''});const [message,setMessage]=useState('');const [error,setError]=useState('');
+ async function save(e){e.preventDefault();setMessage('');setError('');try{const {data}=await api.put('/auth/me',form);setUser(data.user);setMessage('Profile updated successfully.');}catch(e){setError(e.response?.data?.message||'Update failed.');}}
+ return <div className="page narrow"><div className="page-heading"><div className="eyebrow">ACCOUNT SETTINGS</div><h1>Your profile</h1><p className="muted">Manage your student information.</p></div><form className="form-card" onSubmit={save}><div className="profile-avatar">{user?.name?.[0]?.toUpperCase()}</div><div className="profile-email">{user?.email}</div><label>Full name<input value={form.name} onChange={e=>setForm({...form,name:e.target.value})} required/></label><label>Phone number<input value={form.phone} onChange={e=>setForm({...form,phone:e.target.value})}/></label><label>Department<input value={form.department} onChange={e=>setForm({...form,department:e.target.value})}/></label>{message&&<div className="alert success">{message}</div>}{error&&<div className="alert error">{error}</div>}<button className="btn primary full">Save changes</button></form></div>;
+}
